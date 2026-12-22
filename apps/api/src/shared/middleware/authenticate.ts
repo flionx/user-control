@@ -1,7 +1,10 @@
 import type { Request, Response, NextFunction } from "express";
 import jwt, { type JwtPayload } from "jsonwebtoken";
+import { eq } from "drizzle-orm";
+import { db } from "../../db";
+import { users } from "../../db/schema";
 import { env } from "../config/env";
-import { UnauthorizedError } from "../errors";
+import { ForbiddenError, UnauthorizedError } from "../errors";
 import { AUTH_COOKIE_NAME } from "../lib/auth-cookie";
 
 const JWT_SECRET = env.JWT_SECRET;
@@ -13,7 +16,7 @@ interface MyJwtPayload extends JwtPayload {
 const isMyJwtPayload = (obj: unknown): obj is MyJwtPayload =>
   obj !== null && typeof obj === "object" && "sub" in obj && typeof obj.sub === "string";
 
-export function authenticate(req: Request, _res: Response, next: NextFunction) {
+export async function authenticate(req: Request, res: Response, next: NextFunction) {
   const token: unknown = req.cookies?.[AUTH_COOKIE_NAME];
 
   if (typeof token !== "string" || token === "") {
@@ -26,8 +29,21 @@ export function authenticate(req: Request, _res: Response, next: NextFunction) {
       return next(new UnauthorizedError("Invalid or expired token"));
     }
 
+    const [user] = await db
+      .select({ id: users.id, isBlocked: users.isBlocked })
+      .from(users)
+      .where(eq(users.id, decoded.sub))
+      .limit(1);
+
+    if (!user) return next(new UnauthorizedError("User not found"));
+    if (user.isBlocked) return next(new ForbiddenError("User is blocked"));
+
+    res.locals.userId = user.id;
     next();
-  } catch {
-    return next(new UnauthorizedError("Invalid or expired token"));
+  } catch (err) {
+    if (err instanceof jwt.JsonWebTokenError) {
+      return next(new UnauthorizedError("Invalid or expired token"));
+    }
+    next(err);
   }
 }

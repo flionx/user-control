@@ -19,4 +19,9 @@ export class AuthController {
     clearAuthCookie(res);
     return res.status(200).json({ message: "Logged out successfully" });
   }
+
+  static async me(_req: Request, res: Response) {
+    const user = await AuthService.getById(res.locals.userId);
+    return res.status(200).json({ user });
+  }
 }

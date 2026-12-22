@@ -47,7 +47,7 @@ export class AuthService {
 
     const isPasswordValid = await bcrypt.compare(input.password, user.passwordHash);
     if (!isPasswordValid) throw new UnauthorizedError("Invalid email or password");
-    if (user.isBlocked) throw new ForbiddenError("User blocked");
+    if (user.isBlocked) throw new ForbiddenError("User is blocked");
 
     await db
       .update(users)
@@ -61,6 +61,38 @@ export class AuthService {
       id: user.id,
       name: user.name,
       email: user.email
+    };
+  }
+
+  static async getById(userId: string) {
+    const [user] = await db
+      .select({
+        id: users.id,
+        name: users.name,
+        email: users.email,
+        isEmailVerified: users.isEmailVerified,
+        isBlocked: users.isBlocked,
+        lastLoginAt: users.lastLoginAt,
+        createdAt: users.createdAt
+      })
+      .from(users)
+      .where(eq(users.id, userId))
+      .limit(1);
+
+    if (!user) {
+      throw new UnauthorizedError("User no longer exists");
+    }
+
+    // todo: add type
+    const status = user.isBlocked ? "blocked" : user.isEmailVerified ? "active" : "unverified";
+
+    return {
+      id: user.id,
+      name: user.name,
+      email: user.email,
+      status,
+      lastLoginAt: user.lastLoginAt,
+      createdAt: user.createdAt
     };
   }
 }
