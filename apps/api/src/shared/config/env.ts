@@ -11,6 +11,9 @@ const envSchema = z
       .string()
       .optional()
       .transform((val) => val?.replace(/\\n/g, "\n").trim()),
+    BREVO_API_KEY: z.string().min(1),
+    EMAIL_FROM: z.string().min(1),
+    WEB_URL: z.url().default("http://localhost:3000"),
     CORS_ORIGINS: z
       .string()
       .default("http://localhost:3000")
