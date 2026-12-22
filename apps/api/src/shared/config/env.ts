@@ -1,10 +1,28 @@
 import "dotenv/config";
 import z from "zod";
 
-const envSchema = z.object({
-  NODE_ENV: z.enum(["development", "production"]).default("development"),
-  PORT: z.coerce.number().int().positive().default(4000)
-});
+const envSchema = z
+  .object({
+    NODE_ENV: z.enum(["development", "production"]).default("development"),
+    PORT: z.coerce.number().int().positive().default(4000),
+    DATABASE_URL: z.url(),
+    DATABASE_CA_CERT: z
+      .string()
+      .optional()
+      .transform((val) => val?.replace(/\\n/g, "\n").trim()),
+    CORS_ORIGINS: z
+      .string()
+      .default("http://localhost:3000")
+      .transform((value) =>
+        value
+          .split(",")
+          .map((origin) => origin.trim())
+          .filter(Boolean)
+      )
+  })
+  .refine((e) => !(e.NODE_ENV === "production" && !e.DATABASE_CA_CERT), {
+    message: "DATABASE_CA_CERT is required in production"
+  });
 
 const parsed = envSchema.safeParse(process.env);
 
