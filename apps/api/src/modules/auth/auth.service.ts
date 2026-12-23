@@ -1,10 +1,11 @@
 import bcrypt from "bcrypt";
 import { eq } from "drizzle-orm";
-import type { LoginInput, RegisterInput } from "@repo/shared";
 import { db } from "../../db";
 import { users } from "../../db/schema";
 import { AppError, ConflictError, ForbiddenError, UnauthorizedError } from "../../shared/errors";
 import { getUserStatus } from "../../shared/lib/get-user-status";
+import { isDuplicateError } from "../../shared/lib/is-dublicate-error";
+import type { LoginInput, RegisterInput } from "@repo/shared";
 
 export class AuthService {
   static async registerUser(input: RegisterInput) {
@@ -30,7 +31,7 @@ export class AuthService {
 
       return user;
     } catch (err) {
-      if (typeof err === "object" && err !== null && "code" in err && err.code === "23505") {
+      if (isDuplicateError(err)) {
         throw new ConflictError("User with this email already exists");
       }
       throw err;
