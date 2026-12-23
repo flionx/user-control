@@ -4,6 +4,7 @@ import type { LoginInput, RegisterInput } from "@repo/shared";
 import { db } from "../../db";
 import { users } from "../../db/schema";
 import { AppError, ConflictError, ForbiddenError, UnauthorizedError } from "../../shared/errors";
+import { getUserStatus } from "../../shared/lib/get-user-status";
 
 export class AuthService {
   static async registerUser(input: RegisterInput) {
@@ -83,14 +84,11 @@ export class AuthService {
       throw new UnauthorizedError("User no longer exists");
     }
 
-    // todo: add type
-    const status = user.isBlocked ? "blocked" : user.isEmailVerified ? "active" : "unverified";
-
     return {
       id: user.id,
       name: user.name,
       email: user.email,
-      status,
+      status: getUserStatus(user),
       lastLoginAt: user.lastLoginAt,
       createdAt: user.createdAt
     };
