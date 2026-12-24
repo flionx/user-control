@@ -1,2 +1,7 @@
-import { loginSchema, registerSchema } from "@repo/shared";
-export { loginSchema, registerSchema };
+export {
+  loginSchema,
+  registerSchema,
+  resetPasswordSchema,
+  forgotPasswordSchema,
+  verifyTokenSchema
+} from "@repo/shared";

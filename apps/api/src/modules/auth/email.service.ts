@@ -1,4 +1,3 @@
-import { createHash, randomBytes } from "node:crypto";
 import escapeHTML from "escape-html";
 import { eq } from "drizzle-orm";
 import { db } from "../../db";
@@ -6,15 +5,14 @@ import { emailTokens, users } from "../../db/schema";
 import { env } from "../../shared/config/env";
 import { sendEmail } from "../../shared/lib/send-email";
 import { ConflictError, NotFoundError, UnauthorizedError } from "../../shared/errors";
+import { generateToken, hashToken } from "../../shared/lib/email-token";
 
-const TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
-
-const hashToken = (token: string) => createHash("sha256").update(token).digest("hex");
+const EMAIL_VERIFY_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 
 export class EmailService {
   // todo: add type
   static async sendToken(user: { id: string; email: string; name: string }) {
-    const token = randomBytes(32).toString("hex");
+    const token = generateToken();
     const tokenHash = hashToken(token);
 
     await db.transaction(async (tx) => {
@@ -23,7 +21,7 @@ export class EmailService {
       await tx.insert(emailTokens).values({
         userId: user.id,
         tokenHash,
-        expiresAt: new Date(Date.now() + TOKEN_TTL_MS)
+        expiresAt: new Date(Date.now() + EMAIL_VERIFY_TOKEN_TTL_MS)
       });
     });
 
@@ -68,13 +66,16 @@ export class EmailService {
     }
 
     await db.transaction(async (tx) => {
-      await tx
+      const [updated] = await tx
         .update(users)
         .set({
           isEmailVerified: true,
           updatedAt: new Date()
         })
-        .where(eq(users.id, row.userId));
+        .where(eq(users.id, row.userId))
+        .returning({ id: users.id });
+
+      if (!updated) throw new NotFoundError("User no longer exists");
 
       await tx.delete(emailTokens).where(eq(emailTokens.id, row.id));
     });
@@ -89,8 +90,7 @@ export class EmailService {
         isEmailVerified: users.isEmailVerified
       })
       .from(users)
-      .where(eq(users.id, userId))
-      .limit(1);
+      .where(eq(users.id, userId));
 
     if (!user) throw new NotFoundError("User not found");
     if (user.isEmailVerified) throw new ConflictError("Email is already verified");
