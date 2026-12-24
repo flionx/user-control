@@ -25,3 +25,6 @@ export interface DeleteUnverifiedUsersResponse {
   message: string;
   count: number;
 }
+export interface MessageResponse {
+  message: string;
+}
