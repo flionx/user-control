@@ -1,8 +1,8 @@
 import { and, asc, desc, eq, inArray, sql } from "drizzle-orm";
-import { type UsersQuery } from "@repo/shared";
 import { users } from "../../db/schema";
 import { db } from "../../db";
 import { getUserStatus } from "../../shared/lib/get-user-status";
+import type { User, UsersQuery } from "@repo/shared";
 
 export class UsersService {
   static async getUsers(query: UsersQuery) {
@@ -38,7 +38,7 @@ export class UsersService {
     }));
   }
 
-  static async setBlockStatus(userIds: string[], block: boolean) {
+  static async setBlockStatus(userIds: User["id"][], block: boolean) {
     const rows = await db
       .update(users)
       .set({
@@ -57,7 +57,7 @@ export class UsersService {
     };
   }
 
-  static async deleteUsers(userIds: string[]) {
+  static async deleteUsers(userIds: User["id"][]) {
     const rows = await db
       .delete(users)
       .where(inArray(users.id, userIds))

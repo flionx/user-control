@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
-import type { ListUserIds, UsersQuery } from "@repo/shared";
 import { UsersService } from "./users.service";
 import { clearAuthCookie } from "../../shared/lib/auth-cookie";
+import type { ListUserIds, UsersQuery } from "@repo/shared";
 
 export class UsersController {
   static async getUsers(req: Request, res: Response) {

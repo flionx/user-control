@@ -22,7 +22,7 @@ router.post("/resend-verification", authenticate, AuthController.resendVerificat
 
 router.post("/forgot-password", validate(forgotPasswordSchema), AuthController.forgotPassword);
 router.post(
-  "/forgot-password/verify",
+  "/reset-password/verify",
   validate(verifyTokenSchema),
   AuthController.verifyResetPasswordToken
 );

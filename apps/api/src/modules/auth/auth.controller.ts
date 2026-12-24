@@ -1,7 +1,7 @@
 import type { Request, Response } from "express";
 import { AuthService } from "./auth.service";
-import { clearAuthCookie, setAuthCookie } from "../../shared/lib/auth-cookie";
 import { EmailService } from "./email.service";
+import { clearAuthCookie, setAuthCookie } from "../../shared/lib/auth-cookie";
 import type {
   ResetPasswordInput,
   LoginInput,

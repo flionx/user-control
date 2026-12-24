@@ -2,16 +2,16 @@ import escapeHTML from "escape-html";
 import { eq } from "drizzle-orm";
 import { db } from "../../db";
 import { emailTokens, users } from "../../db/schema";
-import { env } from "../../shared/config/env";
-import { sendEmail } from "../../shared/lib/send-email";
 import { ConflictError, NotFoundError, UnauthorizedError } from "../../shared/errors";
 import { generateToken, hashToken } from "../../shared/lib/email-token";
+import { sendEmail } from "../../shared/lib/send-email";
+import { env } from "../../shared/config/env";
+import { type User } from "@repo/shared";
 
 const EMAIL_VERIFY_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
 
 export class EmailService {
-  // todo: add type
-  static async sendToken(user: { id: string; email: string; name: string }) {
+  static async sendToken(user: Pick<User, "id" | "email" | "name">) {
     const token = generateToken();
     const tokenHash = hashToken(token);
 
@@ -81,7 +81,7 @@ export class EmailService {
     });
   }
 
-  static async resendToken(userId: string) {
+  static async resendToken(userId: User["id"]) {
     const [user] = await db
       .select({
         id: users.id,

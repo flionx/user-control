@@ -10,4 +10,7 @@ export const listUserIdsSchema = z.object({
 });
 
 export type UsersQuery = z.infer<typeof usersQuerySchema>;
+export type UsersSortBy = UsersQuery["sortBy"];
+export type SortOrder = UsersQuery["sortOrder"];
+
 export type ListUserIds = z.infer<typeof listUserIdsSchema>;

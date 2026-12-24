@@ -15,7 +15,7 @@ import { isDuplicateError } from "../../shared/lib/is-dublicate-error";
 import { generateToken, hashToken } from "../../shared/lib/email-token";
 import { sendEmail } from "../../shared/lib/send-email";
 import { env } from "../../shared/config/env";
-import type { ResetPasswordInput, LoginInput, RegisterInput } from "@repo/shared";
+import type { ResetPasswordInput, LoginInput, RegisterInput, User } from "@repo/shared";
 
 const PASSWORD_RESET_TOKEN_TTL_MS = 30 * 60 * 1000;
 
@@ -72,7 +72,7 @@ export class AuthService {
     };
   }
 
-  static async getById(userId: string) {
+  static async getById(userId: User["id"]) {
     const [user] = await db
       .select({
         id: users.id,
@@ -99,7 +99,7 @@ export class AuthService {
     };
   }
 
-  static async sendPasswordResetToken(email: string) {
+  static async sendPasswordResetToken(email: User["email"]) {
     const [user] = await db.select().from(users).where(eq(users.email, email));
 
     if (!user || !user.isEmailVerified || user.isBlocked) return;
