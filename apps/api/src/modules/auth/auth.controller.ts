@@ -15,13 +15,13 @@ export class AuthController {
     const user = await AuthService.registerUser(req.body as RegisterInput);
     await EmailService.sendToken(user);
     setAuthCookie(res, user.id);
-    return res.status(201).json({ user });
+    return res.status(201).json(user);
   }
 
   static async login(req: Request, res: Response) {
     const user = await AuthService.loginUser(req.body as LoginInput);
     setAuthCookie(res, user.id);
-    return res.status(200).json({ user });
+    return res.status(200).json(user);
   }
 
   static async logout(_req: Request, res: Response) {
@@ -31,7 +31,7 @@ export class AuthController {
 
   static async me(_req: Request, res: Response) {
     const user = await AuthService.getById(res.locals.userId);
-    return res.status(200).json({ user });
+    return res.status(200).json(user);
   }
 
   static async verifyEmail(req: Request, res: Response) {
