@@ -4,7 +4,7 @@ import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
 import { toast } from "sonner";
 import { authApi } from "../api/auth-api";
-import { isApiError } from "@/shared/api/errors";
+import { getErrorMessage, isApiError } from "@/shared/api/errors";
 
 export const authKeys = {
   all: ["auth"] as const,
@@ -31,6 +31,11 @@ export function useLogin() {
     onSuccess: (user) => {
       queryClient.setQueryData(authKeys.me(), user);
       toast.success("Signed in");
+    },
+    onError: (error) => {
+      if (isApiError(error) && error.status === 403) {
+        toast.error("User is blocked");
+      }
     }
   });
 }
@@ -64,7 +69,13 @@ export function useVerifyEmail() {
     mutationFn: authApi.verifyEmail,
     retry: false,
     onSuccess: () => toast.success("Email verified"),
-    onError: () => toast.error("Link is invalid or has expired")
+    onError: (error) => {
+      if (isApiError(error)) {
+        if (error.status === 404) toast.error("User no longer exists");
+        return;
+      }
+      toast.error("Link is invalid or has expired");
+    }
   });
 }
 
@@ -92,13 +103,17 @@ export function useForgotPassword() {
 }
 
 export function useResetPasswordVerify() {
-  return useMutation({ mutationFn: authApi.resetPasswordVerify, retry: false });
+  return useMutation({
+    mutationFn: authApi.resetPasswordVerify,
+    retry: false,
+    onError: () => toast.error("Link is invalid or has expired")
+  });
 }
 
 export function useResetPassword() {
   return useMutation({
     mutationFn: authApi.resetPassword,
     onSuccess: () => toast.success("Password updated"),
-    onError: () => toast.error("Couldn't update password")
+    onError: (error) => toast.error(getErrorMessage(error))
   });
 }

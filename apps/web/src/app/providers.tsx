@@ -58,7 +58,7 @@ export function SessionGuard({ children }: { children: React.ReactNode }) {
     return (
       <div className="flex min-h-svh flex-col items-center justify-center gap-4 p-4">
         <p className="text-muted-foreground text-sm">Could not reach the server</p>
-        <Button onClick={() => refetch()} disabled={isFetching}>
+        <Button onClick={() => refetch()} disabled={isFetching} className="w-full py-5">
           Try again
         </Button>
       </div>

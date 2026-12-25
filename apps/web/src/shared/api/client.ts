@@ -22,7 +22,13 @@ async function parseError(response: Response): Promise<ApiError> {
 function handleUnauthorized(): void {
   if (typeof window === "undefined") return;
   const { pathname } = window.location;
-  if (pathname === "/login" || pathname === "/register") return;
+  if (
+    pathname === "/login" ||
+    pathname === "/register" ||
+    pathname === "/forgot-password" ||
+    pathname === "/reset-password"
+  )
+    return;
   // eslint-disable-next-line @next/next/no-location-assign-relative-destination
   window.location.assign("/login");
 }
