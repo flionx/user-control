@@ -1,4 +1,3 @@
-import { ReactNode } from "react";
 import { Label } from "./label";
 
 interface FormFieldProps {
@@ -6,7 +5,7 @@ interface FormFieldProps {
   htmlFor: string;
   error?: string;
   hint?: string;
-  children: ReactNode;
+  children: React.ReactNode;
 }
 
 export function FormField({ label, htmlFor, error, hint, children }: FormFieldProps) {

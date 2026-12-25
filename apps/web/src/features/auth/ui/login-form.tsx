@@ -1,6 +1,5 @@
 "use client";
 
-import { useRouter } from "next/navigation";
 import { useForm } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { toast } from "sonner";
@@ -15,7 +14,6 @@ import { Loader } from "lucide-react";
 import Link from "next/link";
 
 export function LoginForm() {
-  const router = useRouter();
   const login = useLogin();
 
   const {
@@ -32,10 +30,6 @@ export function LoginForm() {
       onError: (error) => {
         if (applyFieldErrors(error, setError, ["email", "password"])) return;
         toast.error(getErrorMessage(error));
-      },
-      onSuccess: () => {
-        router.replace("/users");
-        router.refresh();
       }
     });
   });

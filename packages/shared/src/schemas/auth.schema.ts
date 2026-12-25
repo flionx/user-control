@@ -1,9 +1,18 @@
 import z from "zod";
 
-const name = z.string().trim().min(1).max(100);
-const email = z.string().trim().toLowerCase().pipe(z.email()).pipe(z.string().max(255));
+const name = z
+  .string()
+  .trim()
+  .min(1, "Name is required")
+  .max(100, "Name must be at most 100 characters");
+const email = z
+  .string()
+  .trim()
+  .toLowerCase()
+  .pipe(z.email("Invalid email format"))
+  .pipe(z.string().max(255, "Email must be at most 255 characters"));
 const token = z.hex().length(64);
-const password = z.string().min(1);
+const password = z.string().min(1, "Password is required");
 
 export const registerSchema = z.object({ name, email, password });
 export const loginSchema = z.object({ email, password });
