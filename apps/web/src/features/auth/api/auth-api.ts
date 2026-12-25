@@ -12,7 +12,7 @@ import { api } from "@/shared/api/client";
 export const authApi = {
   register: (body: RegisterInput) => api.post<User>("/auth/register", body),
   login: (body: LoginInput) => api.post<User>("/auth/login", body),
-  logout: () => api.post<MessageResponse>("/auth/login"),
+  logout: () => api.post<MessageResponse>("/auth/logout"),
   me: () => api.get<User>("/auth/me"),
 
   verifyEmail: (body: VerifyTokenInput) => api.post<MessageResponse>("/auth/verify-email", body),
