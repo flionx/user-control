@@ -1,28 +1,8 @@
-export interface ApiFieldError {
-  field: string;
-  message: string;
-}
-
-export interface ApiErrorBody {
-  error: string;
-  details: ApiFieldError[];
-}
+import { ApiError, type ApiErrorBody } from "./errors";
 
 interface RequestOptions {
   method?: "GET" | "POST" | "PATCH" | "DELETE";
   body?: unknown;
-}
-
-export class ApiError extends Error {
-  readonly status: number;
-  readonly details: ApiFieldError[];
-
-  constructor(message: string, status: number, details: ApiFieldError[] = []) {
-    super(message);
-    this.name = "ApiError";
-    this.status = status;
-    this.details = details;
-  }
 }
 
 const AUTH_PATHS = ["/auth/login", "/auth/register", "/auth/me"];

@@ -20,7 +20,7 @@ export function useRegister() {
 export function useLogin() {
   const queryClient = useQueryClient();
 
-  useMutation({
+  return useMutation({
     mutationFn: authApi.login,
     onSuccess: (user) => queryClient.setQueryData(authKeys.me(), user)
   });
@@ -37,28 +37,28 @@ export function useMe() {
 export function useLogout() {
   const queryClient = useQueryClient();
 
-  useMutation({
+  return useMutation({
     mutationFn: authApi.logout,
     onSuccess: () => queryClient.clear()
   });
 }
 
 export function useVerifyEmail() {
-  useMutation({ mutationFn: authApi.verifyEmail, retry: false });
+  return useMutation({ mutationFn: authApi.verifyEmail, retry: false });
 }
 
 export function useResendVerification() {
-  useMutation({ mutationFn: authApi.resendVerification });
+  return useMutation({ mutationFn: authApi.resendVerification });
 }
 
 export function useForgotPassword() {
-  useMutation({ mutationFn: authApi.forgotPassword });
+  return useMutation({ mutationFn: authApi.forgotPassword });
 }
 
 export function useResetPasswordVerify() {
-  useMutation({ mutationFn: authApi.resetPasswordVerify, retry: false });
+  return useMutation({ mutationFn: authApi.resetPasswordVerify, retry: false });
 }
 
 export function useResetPassword() {
-  useMutation({ mutationFn: authApi.resetPassword });
+  return useMutation({ mutationFn: authApi.resetPassword });
 }

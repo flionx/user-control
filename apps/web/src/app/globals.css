@@ -69,3 +69,13 @@
     @apply border-border outline-ring/50;
   }
 }
+
+[data-sonner-toaster] {
+  --toast-close-button-start: unset !important;
+  --toast-close-button-end: 0 !important;
+  --toast-close-button-transform: translate(35%, -35%) !important;
+}
+
+@utility link {
+  @apply text-muted-foreground hover:text-foreground decoration-muted-foreground/40 hover:decoration-foreground underline underline-offset-4 transition-colors;
+}
