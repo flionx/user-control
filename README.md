@@ -21,9 +21,9 @@ Full-stack user management application with authentication, email verification, 
 | TypeScript      | TypeScript  |
 | TanStack Query  | PostgreSQL  |
 | TanStack Table  | Drizzle ORM |
-| React Hook Form | Zustand     |
-| Zod             | JWT         |
-| Tailwind CSS    | bcrypt      |
+| React Hook Form | JWT         |
+| Zod             | bcrypt      |
+| Tailwind CSS    | escape-html |
 
 ## Getting started
 
