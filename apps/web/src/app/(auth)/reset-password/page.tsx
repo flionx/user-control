@@ -1,10 +1,10 @@
 "use client";
 
-import { useState } from "react";
+import { Suspense, useState } from "react";
 import { useSearchParams } from "next/navigation";
 import { ResetPasswordContent } from "@/features/auth";
 
-export default function ResetPasswordPage() {
+export function ResetPasswordInner() {
   const [isResetPassword, setResetPassword] = useState(false);
   const token = useSearchParams().get("token");
 
@@ -16,5 +16,13 @@ export default function ResetPasswordPage() {
       )}
       <ResetPasswordContent token={token} onReset={() => setResetPassword(true)} />
     </>
+  );
+}
+
+export default function ResetPasswordPage() {
+  return (
+    <Suspense fallback={<p className="text-muted-foreground text-sm">Loading...</p>}>
+      <ResetPasswordInner />
+    </Suspense>
   );
 }

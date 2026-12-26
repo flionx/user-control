@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef } from "react";
+import { Suspense, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import { cn } from "cn";
 import { Loader } from "lucide-react";
@@ -8,7 +8,7 @@ import { useVerifyEmail } from "@/features/auth";
 import { buttonVariants } from "@/shared/ui/button";
 import Link from "next/link";
 
-export default function VerifyEmail() {
+export function VerifyEmail() {
   const token = useSearchParams().get("token");
   const router = useRouter();
   const verify = useVerifyEmail();
@@ -46,5 +46,13 @@ export default function VerifyEmail() {
         Please wait...
       </p>
     </>
+  );
+}
+
+export default function VerifyEmailPage() {
+  return (
+    <Suspense fallback={<p className="text-muted-foreground text-sm">Loading...</p>}>
+      <VerifyEmail />
+    </Suspense>
   );
 }
