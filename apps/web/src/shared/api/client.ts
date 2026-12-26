@@ -5,7 +5,7 @@ interface RequestOptions {
   body?: unknown;
 }
 
-const AUTH_PATHS = ["/auth/login", "/auth/register", "/auth/me"];
+const AUTH_PATHS = ["/auth/login", "/auth/register", "/auth/me", "/auth/logout"];
 
 async function parseError(response: Response): Promise<ApiError> {
   let body: Partial<ApiErrorBody> = {};
@@ -19,18 +19,27 @@ async function parseError(response: Response): Promise<ApiError> {
   );
 }
 
+// move to tanstack?
+let isHandlingUnauthorized = false;
 function handleUnauthorized(): void {
   if (typeof window === "undefined") return;
+  if (isHandlingUnauthorized) return;
   const { pathname } = window.location;
   if (
     pathname === "/login" ||
     pathname === "/register" ||
     pathname === "/forgot-password" ||
-    pathname === "/reset-password"
-  )
+    pathname === "/reset-password" ||
+    pathname === "/verify-email"
+  ) {
     return;
-  // eslint-disable-next-line @next/next/no-location-assign-relative-destination
-  window.location.assign("/login");
+  }
+
+  isHandlingUnauthorized = true;
+  setTimeout(() => {
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination
+    window.location.assign("/login");
+  }, 1000);
 }
 
 async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<T> {
@@ -45,7 +54,7 @@ async function apiFetch<T>(path: string, options: RequestOptions = {}): Promise<
 
   if (!response.ok) {
     const error = await parseError(response);
-    if (error.status === 401 && AUTH_PATHS.includes(path)) handleUnauthorized();
+    if (error.status === 401 && !AUTH_PATHS.includes(path)) handleUnauthorized();
     throw error;
   }
 
@@ -57,5 +66,5 @@ export const api = {
   post: <T>(path: string, body?: unknown) => apiFetch<T>(path, { method: "POST", body }),
   //   put: <T>(path: string, body?: unknown) => apiFetch<T>(path, { method: "PUT", body }),
   patch: <T>(path: string, body?: unknown) => apiFetch<T>(path, { method: "PATCH", body }),
-  delete: <T>(path: string) => apiFetch<T>(path, { method: "DELETE" })
+  delete: <T>(path: string, body?: unknown) => apiFetch<T>(path, { method: "DELETE", body })
 };

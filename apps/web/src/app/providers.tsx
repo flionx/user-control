@@ -3,6 +3,7 @@
 import { useEffect, useState } from "react";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { useRouter } from "next/navigation";
+import { toast } from "sonner";
 import { useMe } from "@/features/auth";
 import { Toaster } from "@/shared/ui/sonner";
 import { Loader } from "lucide-react";
@@ -16,7 +17,10 @@ export function Providers({ children }: { children: React.ReactNode }) {
         defaultOptions: {
           queries: {
             staleTime: 30_000,
-            retry: 1,
+            retry: (failureCount, error) => {
+              if (isApiError(error) && error.status === 401) return false;
+              return failureCount < 1;
+            },
             refetchOnWindowFocus: false
           }
         }
@@ -49,7 +53,10 @@ export function SessionGuard({ children }: { children: React.ReactNode }) {
   const isUnauthorized = isApiError(error) && error.status === 401;
 
   useEffect(() => {
-    if (isUnauthorized) router.replace("/login");
+    if (isUnauthorized) {
+      router.replace("/login");
+      toast.error("Your session has ended. Please sign in again");
+    }
   }, [isUnauthorized, router]);
 
   if (user) return <>{children}</>;

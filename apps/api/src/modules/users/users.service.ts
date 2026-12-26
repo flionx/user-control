@@ -6,14 +6,21 @@ import type { User, UsersQuery } from "@repo/shared";
 
 export class UsersService {
   static async getUsers(query: UsersQuery) {
-    const order =
+    const dir = query.sortOrder === "asc" ? asc : desc;
+    const statusOrder = sql`CASE WHEN ${users.isBlocked} THEN 2 WHEN ${users.isEmailVerified} THEN 1 ELSE 0 END`;
+
+    const order = [
       query.sortBy === "name"
-        ? query.sortOrder === "asc"
-          ? asc(users.name)
-          : desc(users.name)
-        : query.sortOrder === "asc"
-          ? sql`${users.lastLoginAt} ASC NULLS LAST`
-          : sql`${users.lastLoginAt} DESC NULLS LAST`;
+        ? dir(users.name)
+        : query.sortBy === "email"
+          ? dir(users.email)
+          : query.sortBy === "status"
+            ? dir(statusOrder)
+            : query.sortOrder === "asc"
+              ? sql`${users.lastLoginAt} ASC NULLS LAST`
+              : sql`${users.lastLoginAt} DESC NULLS LAST`,
+      asc(users.id)
+    ];
 
     const result = await db
       .select({
@@ -26,7 +33,7 @@ export class UsersService {
         createdAt: users.createdAt
       })
       .from(users)
-      .orderBy(order);
+      .orderBy(...order);
 
     return result.map((user) => ({
       id: user.id,

@@ -31,11 +31,6 @@ export function useLogin() {
     onSuccess: (user) => {
       queryClient.setQueryData(authKeys.me(), user);
       toast.success("Signed in");
-    },
-    onError: (error) => {
-      if (isApiError(error) && error.status === 403) {
-        toast.error("User is blocked");
-      }
     }
   });
 }
@@ -71,8 +66,7 @@ export function useVerifyEmail() {
     onSuccess: () => toast.success("Email verified"),
     onError: (error) => {
       if (isApiError(error)) {
-        if (error.status === 404) toast.error("User no longer exists");
-        return;
+        if (error.status === 404) return toast.error("User no longer exists");
       }
       toast.error("Link is invalid or has expired");
     }
@@ -85,9 +79,8 @@ export function useResendVerification() {
     onSuccess: () => toast.success("Verification email sent"),
     onError: (error) => {
       if (isApiError(error)) {
-        if (error.status === 409) toast.error("Email is already verified");
-        if (error.status === 404) toast.error("User not found");
-        return;
+        if (error.status === 409) return toast.error("Email is already verified");
+        if (error.status === 404) return toast.error("User not found");
       }
       toast.error("Couldn't resend the email");
     }

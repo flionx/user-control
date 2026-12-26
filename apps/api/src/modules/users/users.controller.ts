@@ -6,7 +6,7 @@ import type { ListUserIds, UsersQuery } from "@repo/shared";
 export class UsersController {
   static async getUsers(req: Request, res: Response) {
     const users = await UsersService.getUsers(req.query as UsersQuery);
-    return res.status(200).json({ users });
+    return res.status(200).json(users);
   }
 
   static async blockUsers(req: Request, res: Response) {

@@ -1,7 +1,7 @@
 import z from "zod";
 
 export const usersQuerySchema = z.object({
-  sortBy: z.enum(["lastLoginAt", "name"]).default("lastLoginAt"),
+  sortBy: z.enum(["name", "email", "lastLoginAt", "status"]).default("lastLoginAt"),
   sortOrder: z.enum(["asc", "desc"]).default("desc")
 });
 

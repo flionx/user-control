@@ -29,7 +29,8 @@ export class AuthService {
         .values({
           name: input.name,
           email: input.email,
-          passwordHash
+          passwordHash,
+          lastLoginAt: new Date()
         })
         .returning({
           id: users.id,
