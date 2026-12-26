@@ -2,7 +2,7 @@
 
 Full-stack user management application with authentication, email verification, password recovery, and an administrative user panel.
 
-<!-- **Live demo:** -->
+**Live demo:** https://user-control-flionx.vercel.app
 
 ## Features
 
