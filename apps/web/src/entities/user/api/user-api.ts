@@ -17,6 +17,6 @@ export const userApi = {
   },
   block: (userIds: User["id"][]) => api.patch<UpdateUsersResponse>("/users/block", { userIds }),
   unblock: (userIds: User["id"][]) => api.patch<UpdateUsersResponse>("/users/unblock", { userIds }),
-  delete: (userIds: User["id"][]) => api.patch<DeleteUsersResponse>("/users", { userIds }),
-  deleteUnverified: () => api.patch<DeleteUnverifiedUsersResponse>("/users/unverified")
+  delete: (userIds: User["id"][]) => api.delete<DeleteUsersResponse>("/users", { userIds }),
+  deleteUnverified: () => api.delete<DeleteUnverifiedUsersResponse>("/users/unverified")
 };
