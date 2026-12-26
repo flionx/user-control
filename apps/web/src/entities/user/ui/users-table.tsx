@@ -12,6 +12,7 @@ import {
 import { ArrowDown, ArrowUp } from "lucide-react";
 import { Checkbox } from "@/shared/ui/checkbox";
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/shared/ui/table";
+import { formatDateTime, formatRelative } from "@/shared/lib/format-date";
 import type { SortOrder, User, UsersSortBy } from "@repo/shared";
 
 interface UsersTableProps {
@@ -117,8 +118,7 @@ function getColumns(
       ),
       cell: ({ row }) => {
         const value = row.original.lastLoginAt;
-        // todo: format date
-        return value ? new Date(value).toLocaleString() : "Never";
+        return <span title={formatDateTime(value)}>{formatRelative(value)}</span>;
       }
     },
     {
@@ -176,7 +176,7 @@ export function UsersTable({
 
   return (
     <div className="overflow-hidden rounded-md border">
-      <Table>
+      <Table className="min-w-150">
         <TableHeader>
           {table.getHeaderGroups().map((headerGroup) => (
             <TableRow key={headerGroup.id}>
@@ -196,7 +196,7 @@ export function UsersTable({
             table.getRowModel().rows.map((row) => (
               <TableRow key={row.id}>
                 {row.getAllCells().map((cell) => (
-                  <TableCell key={cell.id}>
+                  <TableCell key={cell.id} className="max-w-50 truncate">
                     {flexRender(cell.column.columnDef.cell, cell.getContext())}
                   </TableCell>
                 ))}

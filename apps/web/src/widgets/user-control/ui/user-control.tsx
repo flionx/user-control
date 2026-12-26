@@ -15,6 +15,7 @@ import {
 } from "@/entities/user";
 import { UsersTable } from "@/entities/user";
 import { Button } from "@/shared/ui/button";
+import { UserPanel } from "./user-panel";
 import { getErrorMessage } from "@/shared/api/errors";
 import type { SortOrder, User, UsersSortBy } from "@repo/shared";
 
@@ -71,7 +72,6 @@ export function UserControl() {
   };
 
   const handleDelete = async () => {
-    // todo: add dialog
     await deleteUsers.mutateAsync(selectedIds, {
       onSuccess: (res) => {
         clearSelection();
@@ -81,7 +81,6 @@ export function UserControl() {
   };
 
   const handleDeleteUnverified = async () => {
-    // todo: add dialog
     deleteUnverified.mutate(undefined, {
       onSuccess: (res) => {
         clearSelection();
@@ -97,80 +96,88 @@ export function UserControl() {
     .map(([id]) => id);
 
   return (
-    <section className="space-y-4">
-      <h1>Users</h1>
+    <section className="flex flex-col gap-10 sm:gap-y-20">
+      <UserPanel user={currentUser} />
 
-      {usersQuery.isPending && (
-        <p className="text-muted-foreground py-8 text-center text-sm">Loading users...</p>
-      )}
-      {usersQuery.isError && (
-        <div className="flex flex-col items-center gap-3 py-8">
-          <p className="text-destructive text-sm">{getErrorMessage(usersQuery.error)}</p>
-          <Button
-            variant="outline"
-            onClick={() => usersQuery.refetch()}
-            disabled={usersQuery.isFetching}
-          >
-            Try again
-          </Button>
+      <div className="space-y-4">
+        {usersQuery.isPending && (
+          <p className="text-muted-foreground py-8 text-center text-sm">Loading users...</p>
+        )}
+        {usersQuery.isError && (
+          <div className="flex flex-col items-center gap-3 py-8">
+            <p className="text-destructive text-sm">{getErrorMessage(usersQuery.error)}</p>
+            <Button
+              variant="outline"
+              onClick={() => usersQuery.refetch()}
+              disabled={usersQuery.isFetching}
+            >
+              Try again
+            </Button>
+          </div>
+        )}
+
+        <div className="flex flex-wrap items-center justify-between gap-3">
+          <p className="text-muted-foreground text-sm">
+            {selectedIds.length > 0
+              ? `${selectedIds.length} selected`
+              : "Select users to perform actions"}
+          </p>
+
+          <div className="flex flex-wrap items-center gap-2">
+            <Button
+              size="sm"
+              onClick={handleBlock}
+              disabled={!selectedIds.length || isActionPending}
+            >
+              <Ban />
+              Block
+            </Button>
+
+            <Button
+              size="icon"
+              variant="outline"
+              title="Unblock selected users"
+              onClick={handleUnblock}
+              disabled={!selectedIds.length || isActionPending}
+            >
+              <Unlock />
+            </Button>
+
+            <Button
+              size="icon"
+              variant="outline"
+              title="Delete selected users"
+              onClick={handleDelete}
+              disabled={!selectedIds.length || isActionPending}
+            >
+              <Trash />
+            </Button>
+
+            <Button
+              size="icon"
+              variant="outline"
+              title="Delete all unverified users"
+              onClick={handleDeleteUnverified}
+              disabled={isActionPending}
+            >
+              <UserX />
+            </Button>
+          </div>
         </div>
-      )}
 
-      <div className="flex flex-wrap items-center justify-between gap-3">
-        <p className="text-muted-foreground text-sm">
-          {selectedIds.length > 0
-            ? `${selectedIds.length} selected`
-            : "Select users to perform actions"}
-        </p>
-
-        <div className="flex flex-wrap items-center gap-2">
-          <Button size="sm" onClick={handleBlock} disabled={!selectedIds.length || isActionPending}>
-            <Ban />
-            Block
-          </Button>
-
-          <Button
-            size="icon"
-            variant="outline"
-            title="Unblock selected users"
-            onClick={handleUnblock}
-            disabled={!selectedIds.length || isActionPending}
-          >
-            <Unlock />
-          </Button>
-
-          <Button
-            size="icon"
-            variant="outline"
-            title="Delete selected users"
-            onClick={handleDelete}
-            disabled={!selectedIds.length || isActionPending}
-          >
-            <Trash />
-          </Button>
-
-          <Button
-            size="icon"
-            variant="outline"
-            title="Delete all unverified users"
-            onClick={handleDeleteUnverified}
-            disabled={isActionPending}
-          >
-            <UserX />
-          </Button>
-        </div>
+        {usersQuery.data && (
+          <div className={usersQuery.isFetching ? "opacity-60 transition-opacity" : undefined}>
+            <UsersTable
+              users={usersQuery.data}
+              rowSelection={rowSelection}
+              onRowSelectionChange={setRowSelection}
+              sortBy={sortBy}
+              sortOrder={sortOrder}
+              onSortChange={handleSortChange}
+            />
+          </div>
+        )}
       </div>
-
-      {usersQuery.data && (
-        <UsersTable
-          users={usersQuery.data}
-          rowSelection={rowSelection}
-          onRowSelectionChange={setRowSelection}
-          sortBy={sortBy}
-          sortOrder={sortOrder}
-          onSortChange={handleSortChange}
-        />
-      )}
     </section>
   );
 }

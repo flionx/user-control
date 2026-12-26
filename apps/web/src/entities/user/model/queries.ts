@@ -14,7 +14,8 @@ export const userKeys = {
 export function useUsers(sortBy: UsersSortBy, sortOrder: SortOrder) {
   return useQuery({
     queryKey: userKeys.list(sortBy, sortOrder),
-    queryFn: () => userApi.getAll({ sortBy, sortOrder })
+    queryFn: () => userApi.getAll({ sortBy, sortOrder }),
+    placeholderData: (previousData) => previousData
   });
 }
 

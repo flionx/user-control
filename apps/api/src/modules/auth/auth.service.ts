@@ -32,15 +32,18 @@ export class AuthService {
           passwordHash,
           lastLoginAt: new Date()
         })
-        .returning({
-          id: users.id,
-          name: users.name,
-          email: users.email
-        });
+        .returning();
 
       if (!user) throw new AppError("Failed to create user", 500);
 
-      return user;
+      return {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        status: getUserStatus(user),
+        lastLoginAt: user.lastLoginAt,
+        createdAt: user.createdAt
+      };
     } catch (err) {
       if (isDuplicateError(err)) {
         throw new ConflictError("User with this email already exists");
@@ -69,7 +72,10 @@ export class AuthService {
     return {
       id: user.id,
       name: user.name,
-      email: user.email
+      email: user.email,
+      status: getUserStatus(user),
+      lastLoginAt: user.lastLoginAt,
+      createdAt: user.createdAt
     };
   }
 
